@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WS Home Dashboard | Pair display</title>
+<style>body{max-width:38rem;margin:8vh auto;padding:1rem;font:18px/1.6 system-ui;color:#183346}textarea{width:100%}button{padding:.8rem;font:inherit}</style>
+<main><h1>WS Home Dashboard</h1>
+<p id="status">Start pairing from your display to receive an authorization reply here.</p>
+<section hidden id="reply">
+<textarea aria-label="Private pairing reply" readonly rows="6"></textarea>
+<button type="button">Copy pairing reply</button>
+<p>Keep this reply private. Close this tab after pairing.</p></section>
+</main>
+<script>
+const params = new URLSearchParams(location.search);
+if (location.search || location.hash) history.replaceState(null, '', location.pathname);
+const message = document.querySelector('#status');
+const box = document.querySelector('textarea');
+const button = document.querySelector('button');
+if (params.has('error')) {
+  message.textContent = 'Authorization did not complete. Restart pairing on the display.';
+} else if (['code','state'].every(k => params.getAll(k).length === 1 && params.get(k))) {
+  message.textContent = 'Transfer this reply only to the display that started pairing. The display must verify the reply to finish sign-in.';
+  box.value = JSON.stringify({code:params.get('code'),state:params.get('state')});
+  document.querySelector('#reply').hidden = false;
+  button.onclick = async () => {
+    try { await navigator.clipboard.writeText(box.value); button.textContent = 'Copied'; }
+    catch { box.select(); button.textContent = 'Copy the selected text manually'; }
+  };
+}
+</script></html>
